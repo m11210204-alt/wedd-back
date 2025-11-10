@@ -35,7 +35,7 @@ router.post('/photo', upload.single('file'), async (req, res) => {
 		const { publicUrl } = await storeToBucket(BUCKETS.photos, req.file);
 		const { data, error } = await supabase
 			.from('photos')
-			.insert({ url: publicUrl })
+			.insert({ url: publicUrl, status: 'pending' })
 			.select()
 			.single<CreatedRecord>();
 		if (error) throw error;
@@ -50,6 +50,7 @@ router.post('/card', upload.single('file'), async (req, res) => {
 		if (!req.file) return res.status(400).json({ error: 'file is required' });
 		const guestName = (req.body?.guestName as string | undefined) || null;
 		const sourcePhotoUrl = (req.body?.sourcePhotoUrl as string | undefined) || null;
+		const photoId = (req.body?.photoId as string | undefined) || null;
 		const { publicUrl } = await storeToBucket(BUCKETS.cards, req.file);
 		const { data, error } = await supabase
 			.from('cards')
@@ -57,6 +58,12 @@ router.post('/card', upload.single('file'), async (req, res) => {
 			.select()
 			.single<CreatedRecord>();
 		if (error) throw error;
+		if (photoId) {
+			await supabase
+				.from('photos')
+				.update({ status: 'signed', claimed_by: null, claimed_at: null, signed_at: new Date().toISOString() })
+				.eq('id', photoId);
+		}
 		return res
 			.status(201)
 			.json({ url: data.url, id: data.id, created_at: data.created_at, guest_name: data.guest_name });
@@ -66,4 +73,3 @@ router.post('/card', upload.single('file'), async (req, res) => {
 });
 
 export default router;
-
