@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: wedding-sign-backend
+    env: node
+    plan: free
+    autoDeploy: true
+    buildCommand: |
+      npm ci
+      npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # 下列三個請在 Render Dashboard → Environment 裡設定（不要硬寫進檔案）
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PHOTOS_BUCKET
+        value: photos
+      - key: CARDS_BUCKET
+        value: cards
+
