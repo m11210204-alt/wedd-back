@@ -78,4 +78,18 @@ router.post('/photos/claim', async (req, res) => {
 	}
 });
 
+router.delete('/cards', async (req, res) => {
+	const ids = req.body?.ids as string[] | undefined;
+	if (!Array.isArray(ids) || ids.length === 0) {
+		return res.status(400).json({ error: 'ids array is required' });
+	}
+	try {
+		const { error } = await supabase.from('cards').delete().in('id', ids);
+		if (error) throw error;
+		return res.json({ deleted: ids.length });
+	} catch (e: any) {
+		return res.status(500).json({ error: e.message || 'failed to delete cards' });
+	}
+});
+
 export default router;
